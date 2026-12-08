@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curso Completo de Administración en Consola Linux</title>
+    <!-- Bootstrap 5.3 CSS via CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        .terminal-box {
+            background-color: #0d1117;
+            color: #58a6ff;
+            font-family: 'Cascadia Code', 'Fira Code', 'Courier New', monospace;
+            border-radius: 8px;
+            padding: 1rem;
+            border: 1px solid #30363d;
+            font-size: 0.9rem;
+            overflow-x: auto;
+        }
+        .prompt {
+            color: #3fb950;
+            font-weight: bold;
+        }
+        .root-prompt {
+            color: #f85149;
+            font-weight: bold;
+        }
+        .cmd-text {
+            color: #f0f6fc;
+        }
+        .output {
+            color: #8b949e;
+        }
+        .comment {
+            color: #6e7681;
+            font-style: italic;
+        }
+        .card-cmd {
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+        .card-cmd:hover {
+            transform: translateY(-3px);
+            border-color: #0dcaf0;
+        }
+        .sidebar-sticky {
+            position: sticky;
+            top: 80px;
+        }
+        #simuladorOutput {
+            height: 240px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Barra de Navegación Superior -->
+    <nav class="navbar navbar-expand-lg bg-body-tertiary border-bottom sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">
+                <i class="bi bi-terminal-fill text-info me-2"></i>Linux Admin CLI
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item"><a class="nav-link" href="#navegacion">1. Navegación</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#archivos">2. Archivos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#lectura">3. Lectura y Búsqueda</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#permisos">4. Permisos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#sistema">5. Sistema y Redes</a></li>
+                    <li class="nav-item"><a class="nav-link text-info fw-semibold" href="#simulador">Simulador</a></li>
+                </ul>
+                <button class="btn btn-outline-info btn-sm" id="themeToggle">
+                    <i class="bi bi-sun-fill" id="themeIcon"></i> Modo Claro
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Cabecera Principal -->
+    <header class="py-5 bg-body-secondary border-bottom">
+        <div class="container text-center py-2">
+            <span class="badge text-bg-info mb-2">Guía Práctica de Administración</span>
+            <h1 class="display-5 fw-bold">Dominando la Consola de Linux</h1>
+            <p class="lead text-body-secondary mx-auto" style="max-width: 720px;">
+                Referencia esencial con los comandos más utilizados para navegar, gestionar archivos, controlar permisos, monitorear procesos y administrar servidores o equipos Linux.
+            </p>
+            <div class="d-flex justify-content-center gap-2 mt-3 flex-wrap">
+                <a href="#navegacion" class="btn btn-info fw-semibold">Empezar Curso</a>
+                <a href="#simulador" class="btn btn-outline-secondary">Probar Terminal Interactiva</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <div class="container my-5">
+        <div class="row">
+            
+            <!-- Índice Lateral (Desktop) -->
+            <aside class="col-lg-3 d-none d-lg-block">
+                <div class="sidebar-sticky">
+                    <p class="text-uppercase fw-bold small text-body-secondary mb-2">Módulos del Curso</p>
+                    <div class="list-group list-group-flush border rounded">
+                        <a href="#navegacion" class="list-group-item list-group-item-action">
+                            <i class="bi bi-compass me-2 text-primary"></i>1. Navegación y Rutas
+                        </a>
+                        <a href="#archivos" class="list-group-item list-group-item-action">
+                            <i class="bi bi-folder2-open me-2 text-success"></i>2. Gestión de Archivos
+                        </a>
+                        <a href="#lectura" class="list-group-item list-group-item-action">
+                            <i class="bi bi-search me-2 text-warning"></i>3. Lectura y Filtros
+                        </a>
+                        <a href="#permisos" class="list-group-item list-group-item-action">
+                            <i class="bi bi-shield-lock me-2 text-danger"></i>4. Usuarios y Permisos
+                        </a>
+                        <a href="#sistema" class="list-group-item list-group-item-action">
+                            <i class="bi bi-cpu me-2 text-info"></i>5. Sistema, Procesos y Red
+                        </a>
+                        <a href="#paquetes" class="list-group-item list-group-item-action">
+                            <i class="bi bi-box-seam me-2 text-secondary"></i>6. Gestión de Paquetes
+                        </a>
+                        <a href="#simulador" class="list-group-item list-group-item-action fw-bold text-info">
+                            <i class="bi bi-terminal me-2"></i>Práctica en Terminal
+                        </a>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Contenido de los Módulos -->
+            <main class="col-lg-9">
+
+                <!-- MÓDULO 1: NAVEGACIÓN -->
+                <section id="navegacion" class="mb-5">
+                    <div class="d-flex align-items-center mb-3 border-bottom pb-2">
+                        <span class="badge bg-primary fs-6 me-2">Módulo 1</span>
+                        <h2 class="h3 mb-0">Navegación y Ubicación en el Sistema</h2>
+                    </div>
+                    <p class="text-body-secondary">Antes de administrar cualquier archivo, debes saber dónde estás parado y cómo moverte por la jerarquía de directorios de Linux (que nace desde la raíz <code>/</code>).</p>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="card h-100 card-cmd">
+                                <div class="card-body">
+                                    <h3 class="h5 card-title"><code>pwd</code> <small class="text-body-secondary fs-6">(Print Working Directory)</small></h3>
+                                    <p class="card-text small">Muestra la ruta absoluta del directorio actual.</p>
+                                    <div class="terminal-box">
+                                        <div><span class="prompt">user@srv:~$</span> <span class="cmd-text">pwd</span></div>
+                                        <div class="output">/home/user/proyectos</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="card h-100 card-cmd">
+                                <div class="card-body">
+                                    <h3 class="h5 card-title"><code>ls</code> <small class="text-body-secondary fs-6">(List)</small></h3>
+                                    <p class="card-text small">Lista contenido. Usa <code>-la</code> para ver permisos, tamaños legibles (<code>-h</code>) y archivos ocultos.</p>
+                                    <div class="terminal-box">
+                                        <div><span class="prompt">user@srv:~$</span> <span class="cmd-text">ls -lah</span></div>
+                                        <div class="output">drwxr-xr-x 2 user user 4.0K dic 8 .<br>-rw-r--r-- 1 user user  220 dic 8 .bashrc</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="card card-cmd">
+                                <div class="card-body">
+                                    <h3 class="h5 card-title"><code>cd</code> <small class="text-body-secondary fs-6">(Change Directory)</small></h3>
+                                    <p class="card-text small">Cambia de directorio. Atajos clave: <code>cd ..</code> (subir un nivel), <code>cd ~</code> (ir a tu carpeta personal), <code>cd -</code> (volver al directorio anterior).</p>
+                                    <div class="terminal-box">
+                                        <div><span class="prompt">user@srv:~$</span> <span class="cmd-text">cd /var/log</span> <span class="comment"># Ir a ruta absoluta</span></div>
+                                        <div><span class="prompt">user@srv:/var/log$</span> <span class="cmd-text">cd ..</span> <span class="comment"># Subir a /var</span></div>
+                                        <div><span class="prompt">user@srv:/var$</span> <span class="cmd-text">cd ~</span> <span class="comment"># Volver a /home/user</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- MÓDULO 2: GESTIÓN DE ARCHIVOS Y DIRECTORIOS -->
+                <section id="archivos" class="mb-5">
+                    <div class="d-flex align-items-center mb-3 border-bottom pb-2">
+                        <span class="badge bg-success fs-6 me-2">Módulo 2</span>
+                        <h2 class="h3 mb-0">Creación, Copia, Movimiento y Borrado</h2>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="card h-100 card-cmd">
+                                <div class="card-body">
+                                    <h3 class="h5 card-title"><code>mkdir</code> y <code>touch</code></h3>
+                                    <p class="card-text small"><code>mkdir -p</code> crea carpetas y subcarpetas de una vez. <code>touch</code> crea un archivo vacío o actualiza su fecha.</p>
+                                    <div class="terminal-box">
+                                        <div><span class="prompt">user@srv:~$</span> <span class="cmd-text">mkdir -p web/css web/js</span></div>
+                                        <div><span class="prompt">user@srv:~$</span> <span class="cmd-text">touch web/index.html</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="card h-100 card-cmd">
+                                <div class="card-body">
+                                    <h3 class="h5 card-title"><code>cp</code> <small class="text-body-secondary fs-6">(Copy)</small></h3>
+                                    <p class="card-text small">Copia archivos. Para copiar carpetas completas con todo su contenido se usa <code>-r</code> (recursivo).</p>
+                                    <div class="terminal-box">
+                                        <div><span class="prompt">user@srv:~$</span> <span class="cmd-text">cp config.conf config.conf.bak</span></div>
+                                        <div><span class="prompt">user@srv:~$</span> <span class="cmd-text">cp -r web/ respaldo_web/</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="card h-100 card-cmd">
+                                <div class="card-body">
+                                    <h3 class="h5 card-title"><code>mv</code> <small class="text-body-secondary fs-6">(Move / Rename)</small></h3>
+                                    <p class="card-text small">Mueve archivos/carpetas de lugar o les cambia el nombre si se mantienen en la misma ruta.</p>
+                                    <div class="terminal-box">
+                                        <div><span class="prompt">user@srv:~$</span> <span class="cmd-text">mv viejo.txt nuevo.txt</span></div>
+                                        <div><span class="prompt">user@srv:~$</span> <span class="cmd-text">mv nuevo.txt /tmp/</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="card h-100 card-cmd border-danger-subtle">
+                                <div class="card-body">
+                                    <h3 class="h5 card-title"><code>rm</code> <small class="text-danger fs-6">(Remove - ¡Sin papelera!)</small></h3>
+                                    <p class="card-text small">Elimina definitivamente. <code>-r</code> borra carpetas, <code>-f</code> fuerza el borrado sin pedir confirmación.</p>
+                                    <div class="terminal-box">
+                                        <div><span class="prompt">user@srv:~$</span> <span class="cmd-text">rm archivo.tmp</span></div>
+                                        <div><span class="prompt">user@srv:~$</span> <span class="cmd-text">rm -rf carpeta_obsoleta/</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- MÓDULO 3: LECTURA, BÚSQUEDA Y EDICIÓN -->
+                <section id="lectura" class="mb-5">
+                    <div class="d-flex align-items-center mb-3 border-bottom pb-2">
+                        <span class="badge bg-warning text-dark fs-6 me-2">Módulo 3</span>
+                        <h2 class="h3 mb-0">Lectura de Logs, Búsqueda y Edición</h2>
+                    </div>
+
+                    <div class="table-responsive mb-3">
+                        <table class="table table-bordered table-hover align-middle">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Comando</th>
+                                    <th>Función Principal</th>
+                                    <th>Ejemplo Práctico</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code>cat</code></td>
+                                    <td>Muestra todo el contenido de un archivo corto en pantalla.</td>
+                                    <td><code>cat /etc/hosts</code></td>
+                                </tr>
+                                <tr>
+                                    <td><code>less</code></td>
+                                    <td>Permite leer archivos largos paginando (salir con tecla <code>q</code>).</td>
+                                    <td><code>less /var/log/syslog</code></td>
+                                </tr>
+                                <tr>
+                                    <td><code>head</code> / <code>tail</code></td>
+                                    <td>Muestra las primeras o últimas líneas. <code>tail -f</code> monitorea logs en vivo.</td>
+                                    <td><code>tail -f /var/log/nginx/error.log</code></td>
+                                </tr>
+                                <tr>
+                                    <td><code>grep</code></td>
+                                    <td>Busca texto o patrones dentro de archivos o salidas de comandos.</td>
+                                    <td><code>grep -i "error" syslog</code></td>
+                                </tr>
+                                <tr>
+                                    <td><code>find</code></td>
+                                    <td>Busca archivos y directorios en el disco según nombre, fecha o tamaño.</td>
+                                    <td><code>find /var/www -name "*.php"</code></td>
+                                </tr>
+                                <tr>
+                                    <td><code>nano</code></td>
+                                    <td>Editor de texto en consola intuitivo (Guardar: <code>Ctrl+O</code>, Salir: <code>Ctrl+X</code>).</td>
+                                    <td><code>sudo nano /etc/ssh/sshd_config</code></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="alert alert-info d-flex align-items-center" role="alert">
+                        <i class="bi bi-lightbulb-fill fs-4 me-3"></i>
+                        <div>
+                            <strong>Tip Pro (Tuberías / Pipes <code>|</code>):</strong> Puedes encadenar comandos enviando la salida de uno como entrada del siguiente. Ejemplo: <code>cat acceso.log | grep "404" | wc -l</code> (cuenta cuántas líneas tienen error 404).
+                        </div>
+                    </div>
+                </section>
+
+                <!-- MÓDULO 4: PERMISOS Y USUARIOS -->
+                <section id="permisos" class="mb-5">
+                    <div class="d-flex align-items-center mb-3 border-bottom pb-2">
+                        <span class="badge bg-danger fs-6 me-2">Módulo 4</span>
+                        <h2 class="h3 mb-0">Administración de Usuarios y Permisos</h2>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="card h-100 card-cmd">
+                                <div class="card-body">
+                                    <h3 class="h5 card-title"><code>sudo</code></h3>
+                                    <p class="card-text small">Ejecuta un comando con privilegios de superusuario (<code>root</code>). Indispensable para tareas administrativas.</p>
+                                    <div class="terminal-box">
+                                        <div><span class="prompt">user@srv:~$</span> <span class="cmd-text">sudo reboot</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="card h-100 card-cmd">
+                                <div class="card-body">
+                                    <h3 class="h5 card-title"><code>chmod</code></h3>
+                                    <p class="card-text small">Cambia permisos: Lectura (<code>4/r</code>), Escritura (<code>2/w</code>), Ejecución (<code>1/x</code>).</p>
+                                    <div class="terminal-box">
+                                        <div><span class="prompt">user@srv:~$</span> <span class="cmd-text">chmod +x script.sh</span></div>
+                                        <div><span class="prompt">user@srv:~$</span> <span class="cmd-text">chmod 755 app.py</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="card h-100 card-cmd">
+                                <div class="card-body">
+                                    <h3 class="h5 card-title"><code>chown</code></h3>
+                                    <p class="card-text small">Cambia el usuario propietario y el grupo dueño de un archivo o carpeta.</p>
+                                    <div class="terminal-box">
+                                        <div><span class="prompt">user@srv:~$</span> <span class="cmd-text">sudo chown -R www-data:www-data /var/www</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- MÓDULO 5: SISTEMA, PROCESOS Y RED -->
+                <section id="sistema" class="mb-5">
+                    <div class="d-flex align-items-center mb-3 border-bottom pb-2">
+                        <span class="badge bg-info text-dark fs-6 me-2">Módulo 5</span>
+                        <h2 class="h3 mb-0">Monitoreo de Sistema, Procesos y Redes</h2>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="card h-100 card-cmd">
+                                <div class="card-body">
+                                    <h3 class="h5 card-title">Recursos: <code>df</code>, <code>du</code>, <code>free</code> y <code>htop</code></h3>
+                                    <ul class="small mb-2">
+                                        <li><code>df -h</code>: Espacio libre y usado en los discos.</li>
+                                        <li><code>du -sh *</code>: Peso de cada carpeta en el directorio actual.</li>
+                                        <li><code>free -h</code>: Memoria RAM y Swap disponible.</li>
+                                        <li><code>htop</code> (o <code>top</code>): Monitor interactivo de CPU y procesos.</li>
+                                    </ul>
+                                    <div class="terminal-box">
+                                        <div><span class="prompt">user@srv:~$</span> <span class="cmd-text">df -h /</span></div>
+                                        <div class="output">S.ficheros     Tamaño Usados  Disp Uso% Montado en<br>/dev/nvme0n1p2   110G    42G   63G  40% /</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="card h-100 card-cmd">
+                                <div class="card-body">
+                                    <h3 class="h5 card-title">Procesos y Servicios: <code>ps</code>, <code>kill</code>, <code>systemctl</code></h3>
+                                    <ul class="small mb-2">
+                                        <li><code>ps aux</code>: Lista todos los procesos en ejecución y su PID.</li>
+                                        <li><code>kill -9 PID</code>: Fuerza el cierre de un proceso colgado.</li>
+                                        <li><code>systemctl</code>: Inicia, detiene o reinicia servicios del sistema.</li>
+                                    </ul>
+                                    <div class="terminal-box">
+                                        <div><span class="prompt">user@srv:~$</span> <span class="cmd-text">sudo systemctl status apache2</span></div>
+                                        <div><span class="prompt">user@srv:~$</span> <span class="cmd-text">sudo systemctl restart ssh</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="card card-cmd">
+                                <div class="card-body">
+                                    <h3 class="h5 card-title">Diagnóstico de Red: <code>ip</code>, <code>ss</code>, <code>ping</code> y <code>curl</code></h3>
+                                    <div class="terminal-box">
+                                        <div><span class="prompt">user@srv:~$</span> <span class="cmd-text">ip a</span> <span class="comment"># Ver interfaces de red y direcciones IP</span></div>
+                                        <div><span class="prompt">user@srv:~$</span> <span class="cmd-text">ss -tulnp</span> <span class="comment"># Ver puertos abiertos y qué servicio los escucha</span></div>
+                                        <div><span class="prompt">user@srv:~$</span> <span class="cmd-text">curl -I https://ejemplo.cl</span> <span class="comment"># Consultar cabeceras HTTP de una web</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- MÓDULO 6: GESTIÓN DE PAQUETES -->
+                <section id="paquetes" class="mb-5">
+                    <div class="d-flex align-items-center mb-3 border-bottom pb-2">
+                        <span class="badge bg-secondary fs-6 me-2">Módulo 6</span>
+                        <h2 class="h3 mb-0">Instalación de Software y Actualizaciones</h2>
+                    </div>
+                    <p class="small text-body-secondary">En distribuciones basadas en Debian, Ubuntu o Linux Mint se utiliza <code>apt</code>:</p>
+                    <div class="terminal-box">
+                        <div><span class="prompt">user@srv:~$</span> <span class="cmd-text">sudo apt update</span> <span class="comment"># Actualiza la lista de paquetes disponibles</span></div>
+                        <div><span class="prompt">user@srv:~$</span> <span class="cmd-text">sudo apt upgrade -y</span> <span class="comment"># Instala las actualizaciones pendientes</span></div>
+                        <div><span class="prompt">user@srv:~$</span> <span class="cmd-text">sudo apt install htop curl git -y</span> <span class="comment"># Instala herramientas nuevas</span></div>
+                        <div><span class="prompt">user@srv:~$</span> <span class="cmd-text">sudo apt autoremove</span> <span class="comment"># Limpia dependencias antiguas innecesarias</span></div>
+                    </div>
+                </section>
+
+                <!-- SIMULADOR INTERACTIVO REAL -->
+                <section id="simulador" class="p-4 border rounded bg-body-tertiary shadow-sm">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h3 class="h5 fw-bold mb-0"><i class="bi bi-terminal text-info me-2"></i>Terminal de Práctica Interactiva</h3>
+                        <span class="badge text-bg-success">Bash Simulado</span>
+                    </div>
+                    <p class="small text-body-secondary mb-3">
+                        Escribe comandos reales abajo y presiona <strong>Enter</strong> (o haz clic en los atajos). Prueba: <code>help</code>, <code>pwd</code>, <code>ls</code>, <code>ls -la</code>, <code>mkdir test</code>, <code>touch nota.txt</code>, <code>df -h</code>, <code>ip a</code>, <code>whoami</code> o <code>clear</code>.
+                    </p>
+
+                    <!-- Botones rápidos -->
+                    <div class="d-flex flex-wrap gap-1 mb-2">
+                        <button class="btn btn-outline-secondary btn-sm" onclick="ejecutarComando('help')">help</button>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="ejecutarComando('pwd')">pwd</button>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="ejecutarComando('ls -la')">ls -la</button>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="ejecutarComando('mkdir servidor')">mkdir servidor</button>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="ejecutarComando('touch script.sh')">touch script.sh</button>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="ejecutarComando('df -h')">df -h</button>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="ejecutarComando('free -h')">free -h</button>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="ejecutarComando('ip a')">ip a</button>
+                        <button class="btn btn-outline-danger btn-sm" onclick="ejecutarComando('clear')">clear</button>
+                    </div>
+
+                    <!-- Pantalla de salida -->
+                    <div class="terminal-box mb-2" id="simuladorOutput">
+                        <div class="output">Bienvenido a Linux Admin CLI v1.0. Escribe 'help' para ver los comandos disponibles.</div>
+                    </div>
+
+                    <!-- Input de comando -->
+                    <form id="terminalForm" class="input-group">
+                        <span class="input-group-text bg-dark text-success border-secondary font-monospace" id="promptLabel">admin@linux:~$</span>
+                        <input type="text" id="terminalInput" class="form-control bg-dark text-light border-secondary font-monospace" placeholder="Escribe un comando aquí (ej. ls -la)..." autocomplete="off">
+                        <button class="btn btn-info fw-semibold" type="submit">Ejecutar</button>
+                    </form>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Pie de página -->
+    <footer class="py-4 text-center text-body-secondary border-top mt-5">
+        <div class="container">
+            <small>Curso de Administración de Consola Linux &bull; Desarrollado con HTML5, Bootstrap 5 y JavaScript</small>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Lógica del Tema y Simulador de Terminal -->
+    <script>
+        // 1. Alternar Tema Oscuro / Claro
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const htmlElement = document.documentElement;
+
+        themeToggle.addEventListener('click', () => {
+            const isDark = htmlElement.getAttribute('data-bs-theme') === 'dark';
+            const nextTheme = isDark ? 'light' : 'dark';
+            htmlElement.setAttribute('data-bs-theme', nextTheme);
+            themeToggle.innerHTML = isDark 
+                ? '<i class="bi bi-moon-stars-fill"></i> Modo Oscuro' 
+                : '<i class="bi bi-sun-fill"></i> Modo Claro';
+        });
+
+        // 2. Simulador de Consola Linux
+        const outputBox = document.getElementById('simuladorOutput');
+        const terminalForm = document.getElementById('terminalForm');
+        const terminalInput = document.getElementById('terminalInput');
+
+        // Estado simulado del sistema de archivos
+        let directorioActual = '/home/admin';
+        let sistemaArchivos = {
+            '/home/admin': [
+                { nombre: 'Documentos', tipo: 'dir', permisos: 'drwxr-xr-x', tam: '4.0K' },
+                { nombre: 'Descargas', tipo: 'dir', permisos: 'drwxr-xr-x', tam: '4.0K' },
+                { nombre: 'logs', tipo: 'dir', permisos: 'drwxr-xr-x', tam: '4.0K' },
+                { nombre: '.bashrc', tipo: 'file', permisos: '-rw-r--r--', tam: '3.5K', oculto: true },
+                { nombre: 'notas.txt', tipo: 'file', permisos: '-rw-r--r--', tam: '128B' }
+            ]
+        };
+
+        function imprimirLinea(html) {
+            outputBox.innerHTML += `<div>${html}</div>`;
+            outputBox.scrollTop = outputBox.scrollHeight;
+        }
+
+        function ejecutarComando(rawCmd) {
+            const cmdLimpio = rawCmd.trim();
+            if (!cmdLimpio) return;
+
+            imprimirLinea(`<span class="prompt">admin@linux:~$</span> <span class="cmd-text">${cmdLimpio}</span>`);
+
+            const partes = cmdLimpio.split(/\s+/);
+            const base = partes[0];
+            const arg1 = partes[1];
+            const arg2 = partes[2];
+
+            switch (base) {
+                case 'help':
+                    imprimirLinea(`<span class="output">Comandos soportados: <b>pwd, ls, ls -la, mkdir [nombre], touch [archivo], rm [archivo], cat notas.txt, df -h, free -h, ip a, whoami, uname -a, clear</b></span>`);
+                    break;
+
+                case 'clear':
+                    outputBox.innerHTML = '';
+                    break;
+
+                case 'pwd':
+                    imprimirLinea(`<span class="output">${directorioActual}</span>`);
+                    break;
+
+                case 'whoami':
+                    imprimirLinea(`<span class="output">admin</span>`);
+                    break;
+
+                case 'uname':
+                    imprimirLinea(`<span class="output">Linux servidor-prod 6.8.0-45-generic #45-Ubuntu SMP x86_64 GNU/Linux</span>`);
+                    break;
+
+                case 'ls':
+                    const items = sistemaArchivos[directorioActual];
+                    if (arg1 === '-la' || arg1 === '-al' || arg1 === '-l') {
+                        const mostrarOcultos = arg1.includes('a');
+                        items.forEach(item => {
+                            if (!item.oculto || mostrarOcultos) {
+                                const color = item.tipo === 'dir' ? 'text-info fw-bold' : 'output';
+                                imprimirLinea(`<span class="output">${item.permisos} 1 admin admin ${item.tam.padStart(5, ' ')} dic 8 12:00 </span><span class="${color}">${item.nombre}</span>`);
+                            }
+                        });
+                    } else {
+                        const visibles = items.filter(i => !i.oculto).map(i => 
+                            i.tipo === 'dir' ? `<span class="text-info fw-bold">${i.nombre}/</span>` : `<span class="output">${i.nombre}</span>`
+                        );
+                        imprimirLinea(visibles.join('  '));
+                    }
+                    break;
+
+                case 'mkdir':
+                    if (!arg1) {
+                        imprimirLinea(`<span class="text-danger">mkdir: falta un operando. Uso: mkdir nombre_carpeta</span>`);
+                    } else if (sistemaArchivos[directorioActual].some(i => i.nombre === arg1)) {
+                        imprimirLinea(`<span class="text-danger">mkdir: no se puede crear el directorio «${arg1}»: El archivo ya existe</span>`);
+                    } else {
+                        sistemaArchivos[directorioActual].push({ nombre: arg1, tipo: 'dir', permisos: 'drwxr-xr-x', tam: '4.0K' });
+                        imprimirLinea(`<span class="text-success">Directorio '${arg1}' creado.</span>`);
+                    }
+                    break;
+
+                case 'touch':
+                    if (!arg1) {
+                        imprimirLinea(`<span class="text-danger">touch: falta el operando de archivo</span>`);
+                    } else if (!sistemaArchivos[directorioActual].some(i => i.nombre === arg1)) {
+                        sistemaArchivos[directorioActual].push({ nombre: arg1, tipo: 'file', permisos: '-rw-r--r--', tam: '0B' });
+                        imprimirLinea(`<span class="text-success">Archivo '${arg1}' creado.</span>`);
+                    }
+                    break;
+
+                case 'rm':
+                    if (!arg1) {
+                        imprimirLinea(`<span class="text-danger">rm: falta un operando</span>`);
+                    } else {
+                        const idx = sistemaArchivos[directorioActual].findIndex(i => i.nombre === arg1);
+                        if (idx === -1) {
+                            imprimirLinea(`<span class="text-danger">rm: no se puede borrar '${arg1}': No existe el archivo o el directorio</span>`);
+                        } else {
+                            sistemaArchivos[directorioActual].splice(idx, 1);
+                            imprimirLinea(`<span class="text-warning">'${arg1}' eliminado.</span>`);
+                        }
+                    }
+                    break;
+
+                case 'cat':
+                    if (arg1 === 'notas.txt') {
+                        imprimirLinea(`<span class="output">Recordatorio: Revisar logs en /var/log y respaldar configuración con cp.</span>`);
+                    } else {
+                        imprimirLinea(`<span class="text-danger">cat: ${arg1 || ''}: No existe el archivo o está vacío</span>`);
+                    }
+                    break;
+
+                case 'df':
+                    imprimirLinea(`<pre class="output mb-0">S.ficheros     Tamaño Usados  Disp Uso% Montado en\n/dev/sda1        100G    35G   65G  35% /\ntmpfs            3.9G   1.2M  3.9G   1% /run</pre>`);
+                    break;
+
+                case 'free':
+                    imprimirLinea(`<pre class="output mb-0">               total        used        free      shared  buff/cache   available\nMem:           7.8Gi       2.1Gi       3.4Gi       120Mi       2.3Gi       5.3Gi\nSwap:          2.0Gi          0B       2.0Gi</pre>`);
+                    break;
+
+                case 'ip':
+                    imprimirLinea(`<pre class="output mb-0">1: lo: &lt;LOOPBACK,UP&gt; mtu 65536\n    inet 127.0.0.1/8 scope host lo\n2: eth0: &lt;BROADCAST,MULTICAST,UP&gt; mtu 1500\n    inet 192.168.1.50/24 brd 192.168.1.255 scope global eth0</pre>`);
+                    break;
+
+                default:
+                    imprimirLinea(`<span class="text-danger">bash: ${base}: orden no encontrada. Escribe 'help' para ver comandos disponibles.</span>`);
+            }
+        }
+
+        terminalForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            ejecutarComando(terminalInput.value);
+            terminalInput.value = '';
+        });
+    </script>
+</body>
+</html>
